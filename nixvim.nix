@@ -1,25 +1,24 @@
 { pkgs, lib, ... }:
 let
-  lazyPath = pkgs.linkFarm "lazy-plugins" (map
-    (drv: { name = lib.getName drv; path = drv; })
-    (with pkgs.vimPlugins; [
-      LazyVim
-      telescope-fzf-native-nvim
-    ]));
+lazyPath = pkgs.linkFarm "lazy-plugins" (map
+		(drv: { name = lib.getName drv; path = drv; })
+		(with pkgs.vimPlugins; [
+		 LazyVim
+		 telescope-fzf-native-nvim
+		]));
 in
 {
-	# enable = true;
 	vimAlias = true;
 	viAlias = true;
 
-	opts = {
-		clipboard = "unnamedplus";
-	};
+	opts.clipboard = "unnamedplus";
+
+	extraPlugins = [ pkgs.vimPlugins.lazy-nvim ];
 
 	plugins = {
 		none-ls = {
 			enable = true;
-				sources.formatting.nixfmt.enable = true;
+			sources.formatting.nixfmt.enable = true;
 		};
 		lsp = {
 			enable = true;
@@ -35,29 +34,25 @@ in
 		lua-language-server
 			stylua
 			tree-sitter
+			gcc
+			git
 			ripgrep
+			fd
 			wl-clipboard
 			fzf
 			statix
 			nixfmt
 	];
 
-	extraConfigLua =
-		let
-		plugins = with pkgs.vimPlugins; [
-		LazyVim
-		];
-	mkEntryFromDrv = drv:
-		if lib.isDerivation drv then
-		{ name = "${lib.getName drv}"; path = drv; }
-		else drv;
-	lazyPath = pkgs.linkFarm "lazy-plugins" (builtins.map mkEntryFromDrv plugins);
-	in
-		''
+	extraConfigLua = ''
 		require("lazy").setup({
 				defaults = { lazy = true },
+				performance = {
+				reset_packpath = false,
+				rtp = { reset = false },
+				},
 				dev = {
-				path = "${lazyPath}/pack/myNeovimPackages/start",
+				path = "${lazyPath}",
 				patterns = { "" },
 				fallback = true,
 				},
@@ -67,24 +62,9 @@ in
 				{ "nvim-telescope/telescope-fzf-native.nvim", enabled = true },
 				{ "mason-org/mason-lspconfig.nvim", enabled = false },
 				{ "mason-org/mason.nvim", enabled = false },
-				{ "lazyvim.plugins.extras.editor.snacks_picker", enabled = false },
-				{ "lazyvim.plugins.lsp.keymaps", enabled = false },
 				{ import = "plugins" },
-				{ "nvim-treesitter/nvim-treesitter", opts = { ensure_installed = {} } },
 				},
 				})
-	vim.g.clipboard = {
-		name = "wl-clipboard (Wayland)",
-		copy = {
-			["+"] = "${pkgs.wl-clipboard}/bin/wl-copy --foreground --type text/plain",
-			["*"] = "${pkgs.wl-clipboard}/bin/wl-copy --foreground --primary --type text/plain",
-		},
-		paste = {
-			["+"] = "${pkgs.wl-clipboard}/bin/wl-paste --no-newline",
-			["*"] = "${pkgs.wl-clipboard}/bin/wl-paste --no-newline --primary",
-		},
-		cache_enabled = true,
-	}
 	'';
 
 	extraFiles."lua".source = ./lua;
