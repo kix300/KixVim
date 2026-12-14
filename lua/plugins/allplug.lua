@@ -1,6 +1,6 @@
 return {
-    {
-        "LazyVim/LazyVim",
+	{
+		"LazyVim/LazyVim",
 		opts = {
 			colorscheme = "catppuccin-latte",
 		},
@@ -16,12 +16,12 @@ return {
 			table.insert(opts.sources, { name = "emoji" })
 		end,
 	},
-	{ "nvim-telescope/telescope.nvim",
+	{
+		"nvim-telescope/telescope.nvim",
 		keys = {
 			{ "<leader>/", LazyVim.pick("live_grep", { root = false }), desc = "Grep (cwd)" },
 			{ "<leader><space>", LazyVim.pick("find_files", { root = false }), desc = "Find Files (cwd)" },
 		},
-
 	},
 
 	{ "kazhala/close-buffers.nvim" },
@@ -38,10 +38,6 @@ return {
 				javascriptreact = { "prettier" },
 				typescriptreact = { "prettier" },
 			},
-			format_on_save = {
-				timeout_ms = 2000,
-				lsp_fallback = true,
-			},
 		},
 	},
 	{ "nvimdev/dashboard-nvim" },
@@ -53,13 +49,11 @@ return {
 	{ "nvim-lualine/lualine.nvim" },
 	{ "folke/neoconf.nvim" },
 	{ "folke/neodev.nvim" },
-	{ "folke/noice.nvim",
-		opts = {
-			notify = {
-				enable = false,
-			},
+	{ "folke/noice.nvim", opts = {
+		notify = {
+			enable = false,
 		},
-	},
+	} },
 	{ "MunifTanjim/nui.nvim" },
 	{
 		"hrsh7th/nvim-cmp",
