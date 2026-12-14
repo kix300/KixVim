@@ -2,9 +2,9 @@
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
 
-local opt = vim.opt
-
-opt.tabstop = 4;
-opt.shiftwidth = 4;
-opt.expandtab = false;
-vim.g.autoformat = false;
+-- local opt = vim.opt
+--
+-- opt.tabstop = 4;
+-- opt.shiftwidth = 4;
+-- opt.expandtab = false;
+-- vim.g.autoformat = false;
