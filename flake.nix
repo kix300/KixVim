@@ -7,16 +7,33 @@
     flake-utils.url = "github:numtide/flake-utils";
   };
 
-  outputs = { self, nixpkgs, nixvim, flake-utils, ... }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      nixvim,
+      flake-utils,
+      ...
+    }:
     let
-      mkModule = install: { config, lib, pkgs, ... }: {
-        options.kixvim.enable = lib.mkEnableOption "Neovim avec la conf de Kix";
+      mkModule =
+        install:
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
+        {
+          options.kixvim.enable = lib.mkEnableOption "Neovim avec la conf de Kix";
 
-        config = lib.mkIf config.kixvim.enable
-          (install self.packages.${pkgs.stdenv.hostPlatform.system}.default);
-      };
+          config = lib.mkIf config.kixvim.enable (
+            install self.packages.${pkgs.stdenv.hostPlatform.system}.default
+          );
+        };
     in
-    flake-utils.lib.eachDefaultSystem (system:
+    flake-utils.lib.eachDefaultSystem (
+      system:
       let
         pkgs = import nixpkgs { inherit system; };
 
@@ -24,7 +41,7 @@
           inherit pkgs;
           module = import ./nixvim.nix {
             inherit pkgs;
-            lib = pkgs.lib;
+            inherit (pkgs) lib;
           };
         };
       in
@@ -38,7 +55,11 @@
       }
     )
     // {
-      nixosModules.default = mkModule (p: { environment.systemPackages = [ p ]; });
-      homeModules.default = mkModule (p: { home.packages = [ p ]; });
+      nixosModules.default = mkModule (p: {
+        environment.systemPackages = [ p ];
+      });
+      homeModules.default = mkModule (p: {
+        home.packages = [ p ];
+      });
     };
 }
