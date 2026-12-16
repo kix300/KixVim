@@ -31,7 +31,7 @@ in
     fd
     wl-clipboard
     fzf
-	
+
     # Lua / shell
     lua-language-server
     stylua
