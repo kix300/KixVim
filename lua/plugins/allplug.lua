@@ -63,7 +63,6 @@ return {
 			{ "hrsh7th/cmp-path" },
 		},
 	},
-	{ "mfussenegger/nvim-lint" },
 	{ "rcarriga/nvim-notify" },
 	{ "nvim-pack/nvim-spectre" },
 	{ "nvim-treesitter/nvim-treesitter" },

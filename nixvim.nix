@@ -23,24 +23,7 @@ in
 
   extraPlugins = [ pkgs.vimPlugins.lazy-nvim ];
 
-  plugins = {
-    none-ls = {
-      enable = true;
-      sources.formatting.nixfmt.enable = true;
-    };
-    lsp = {
-      enable = true;
-      servers = {
-        pyright.enable = true;
-        statix.enable = true;
-        ts_ls.enable = true;
-      };
-    };
-  };
-
   extraPackages = with pkgs; [
-    lua-language-server
-    stylua
     tree-sitter
     gcc
     git
@@ -48,31 +31,71 @@ in
     fd
     wl-clipboard
     fzf
-    statix
+	
+    # Lua / shell
+    lua-language-server
+    stylua
+    shfmt
+
+    # Nix
+    nil
     nixfmt
+    statix
+
+    # Python
+    pyright
+    ruff
+
+    # TypeScript / JavaScript
+    vtsls
+    prettier
+
+    # TOML
+    taplo
+
+    # Rust
+    cargo
+    rustc
+    rustfmt
+    clippy
+    rust-analyzer
+    lldb # débogueur (lldb-dap)
   ];
 
   extraConfigLua = ''
     require("lazy").setup({
-        defaults = { lazy = true },
-        performance = {
+      defaults = { lazy = true },
+      performance = {
         reset_packpath = false,
         rtp = { reset = false },
-        },
-        dev = {
+      },
+      dev = {
         path = "${lazyPath}",
         patterns = { "" },
         fallback = true,
-        },
-        spec = {
+      },
+      spec = {
+        -- L'ordre compte : LazyVim, puis les extras, puis tes plugins
         { "LazyVim/LazyVim", import = "lazyvim.plugins" },
+        { import = "lazyvim.plugins.extras.lang.rust" },
+        { import = "lazyvim.plugins.extras.lang.nix" },
+        { import = "lazyvim.plugins.extras.lang.python" },
+        { import = "lazyvim.plugins.extras.lang.typescript" },
+        { import = "lazyvim.plugins.extras.lang.toml" },
+        { import = "lazyvim.plugins.extras.formatting.prettier" },
+        { import = "lazyvim.plugins.extras.dap.core" },
+
         { "RRethy/base16-nvim", lazy = false, priority = 1000 },
         { "nvim-telescope/telescope-fzf-native.nvim", enabled = true },
+
+        -- Mason désactivé : tout vient de Nix
         { "mason-org/mason-lspconfig.nvim", enabled = false },
         { "mason-org/mason.nvim", enabled = false },
+        { "jay-babu/mason-nvim-dap.nvim", enabled = false },
+
         { import = "plugins" },
-        },
-        })
+      },
+    })
   '';
 
   extraFiles."lua".source = ./lua;
